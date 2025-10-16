@@ -1,0 +1,57 @@
+(ns sistema.notas-final
+  (:gen-class))
+
+(def NOTA_APROVACAO 60)
+(def MEDIA_EXCELENTE 80)
+(def MEDIA_BOA 60)
+
+(defn obter-conceito
+  [nota]
+  (cond
+    (>= nota 90) "A"
+    (>= nota 80) "B"
+    (>= nota 70) "C"
+    (>= nota 60) "D"
+    :else        "F"))
+
+(defn obter-desempenho-turma
+  [media]
+  (if (>= media MEDIA_EXCELENTE)
+    "Turma excelente!"
+    (if (>= media MEDIA_BOA)
+      "Bom desempenho!"
+      "É necessário melhorar!")))
+
+(defn -main
+  []
+  (println "Quantos alunos na turma?")
+  (let [total-alunos (Integer/parseInt (read-line))]
+
+    (let [[soma-das-notas total-aprovados]
+          (loop [aluno-atual 1
+                 soma-notas 0
+                 aprovados 0]
+            (if (> aluno-atual total-alunos)
+              [soma-notas aprovados]
+              (do
+                (println (str "\nNome do aluno " aluno-atual ":"))
+                (let [nome (read-line)
+                      _ (println "Nota:")
+                      nota (Integer/parseInt (read-line))
+                      conceito (obter-conceito nota)]
+
+                  (println (str nome " - Conceito: " conceito))
+
+                  (recur (inc aluno-atual)
+                         (+ soma-notas nota)
+                         (if (>= nota NOTA_APROVACAO) (inc aprovados) aprovados))))))]
+
+      (println)
+      (let [media (if (pos? total-alunos)
+                    (/ (double soma-das-notas) total-alunos)
+                    0.0)
+            desempenho (obter-desempenho-turma media)]
+
+        (println (str "Média da turma: " (format "%.1f" media)))
+        (println (str "Aprovados: " total-aprovados))
+        (println (str "Desempenho geral: " desempenho))))))
